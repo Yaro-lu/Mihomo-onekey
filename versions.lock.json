@@ -1,0 +1,44 @@
+{
+  "xray": {
+    "version": "v26.3.27",
+    "repository": "https://github.com/XTLS/Xray-core",
+    "artifacts": {
+      "amd64": {
+        "url": "https://github.com/XTLS/Xray-core/releases/download/v26.3.27/Xray-linux-64.zip",
+        "sha256": "23cd9af937744d97776ee35ecad4972cf4b2109d1e0fe6be9930467608f7c8ae"
+      },
+      "arm64": {
+        "url": "https://github.com/XTLS/Xray-core/releases/download/v26.3.27/Xray-linux-arm64-v8a.zip",
+        "sha256": "4d30283ae614e3057f730f67cd088a42be6fdf91f8639d82cb69e48cde80413c"
+      }
+    }
+  },
+  "hysteria": {
+    "version": "app/v2.14.0",
+    "repository": "https://github.com/apernet/hysteria",
+    "artifacts": {
+      "amd64": {
+        "url": "https://github.com/HyNetworks/hysteria/releases/download/app/v2.14.0/hysteria-linux-amd64",
+        "sha256": "fc25edff9948708cb00a4ff01f3bccde677660aca050133bb1ad46c6860362d2"
+      },
+      "arm64": {
+        "url": "https://github.com/HyNetworks/hysteria/releases/download/app/v2.14.0/hysteria-linux-arm64",
+        "sha256": "e7c52241299fe85aba11e9d36e85d8d88ddbb5799ac0e33d272219d20e313bab"
+      }
+    }
+  },
+  "sing-box": {
+    "version": "v1.14.6",
+    "repository": "https://github.com/SagerNet/sing-box",
+    "artifacts": {
+      "amd64": {
+        "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-amd64.tar.gz",
+        "sha256": "273e16c1c7881bee94d71e2e38f5bbb5e14971995fd8dd4e145394bf6d23311b"
+      },
+      "arm64": {
+        "url": "https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-arm64.tar.gz",
+        "sha256": "7c38264607307de3d2d715f231833b329d84720da4cfd820400ff7ec7ca0d5ea"
+      }
+    }
+  }
+}

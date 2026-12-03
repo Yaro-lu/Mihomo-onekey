@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+rules=$(mktemp)
+trap 'rm -f "$rules"' EXIT
+if /usr/sbin/nft list table inet vpn_guard >/dev/null 2>&1; then
+    echo 'delete table inet vpn_guard' > "$rules"
+fi
+cat /etc/nftables-vpn.conf >> "$rules"
+/usr/sbin/nft -c -f "$rules"
+/usr/sbin/nft -f "$rules"

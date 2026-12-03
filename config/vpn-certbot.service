@@ -1,0 +1,7 @@
+[Unit]
+Description=Renew VPN subscription IP certificate
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/vpn-certbot/bin/certbot renew --quiet

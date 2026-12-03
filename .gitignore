@@ -1,0 +1,14 @@
+.cache/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.local.json
+out/
+private/
+backups/
+*.key
+*.pem
+*.crt
+*.tar.gz
+!data/reference-rules.json.gz

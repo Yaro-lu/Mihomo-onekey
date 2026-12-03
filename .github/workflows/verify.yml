@@ -1,0 +1,30 @@
+name: Verify deployment and routing
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest discover -s tests -v
+      - run: sh -n bootstrap.sh
+      - run: python tests/check_secrets.py
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p .cache
+      - run: docker build -t mihomo-onekey-test:debian13 -f tests/Dockerfile .
+      - run: python3 tests/get_mihomo.py
+      - run: docker run --rm --cap-add NET_ADMIN --mount type=bind,src="$PWD",dst=/work,readonly --mount type=bind,src="$PWD/.cache",dst=/work/.cache mihomo-onekey-test:debian13 python3 tests/integration.py

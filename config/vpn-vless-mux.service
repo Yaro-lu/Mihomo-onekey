@@ -1,0 +1,16 @@
+[Unit]
+Description=Local VLESS multiplex compatibility handler
+After=network.target
+[Service]
+User=vpnsub
+Group=vpnsub
+WorkingDirectory=/
+ExecStart=/usr/local/bin/sing-box run -c /etc/vpn-vless-mux/config.json
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+device=$(/usr/sbin/ip -4 route show default | awk 'NR==1 {for(i=1;i<=NF;i++)if($i=="dev"){print $(i+1);exit}}')
+test -n "$device"
+/usr/sbin/tc qdisc replace dev "$device" root fq
