@@ -61,6 +61,8 @@ python remote.py deploy --host 新VPS的IPv4 --port 22 --ask-password --accept-n
 
 成功后，本机 `out/` 中会得到 `subscription-url.txt` 和 `Mihomo.yaml`，它们含访问凭据，已被 `.gitignore` 排除。电脑导入完整配置并启用规则模式后使用。
 
+FlClash 与 Shadowrocket 共用这个订阅链接，服务器按客户端生成完整规则和 DNS 配置。手机从“配置”页导入同一个链接并启用配置。首次导入、10X 手动选择、DNS 兼容范围与断开后的网络恢复见 [客户端说明](docs/CLIENTS.md)。客户端负责临时接管与退出清理，订阅不会永久改写设备的系统 DNS。
+
 ## 接管已有服务器
 
 ```sh

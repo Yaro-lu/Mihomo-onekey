@@ -247,7 +247,7 @@ def install(settings, test=False):
                           ('mux', '/etc/vpn-vless-mux/config.json')]:
             json_file(path, rendered[key])
         json_file(STATE / 'secrets.json', credentials)
-        for name in ['routing.py', 'update_routing.py', 'server.py']:
+        for name in ['routing.py', 'clients.py', 'update_routing.py', 'server.py']:
             atomic('/usr/local/lib/vpn-subscription/' + name, (ROOT / 'routing' / name).read_text(encoding='utf-8'), 0o644)
         base = Path('/etc/vpn-subscription')
         atomic(base / 'base.yaml', yaml.safe_dump(rendered['profile'], allow_unicode=True, sort_keys=False), 0o644)

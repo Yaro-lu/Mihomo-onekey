@@ -13,6 +13,7 @@ import tempfile
 import urllib.request
 import yaml
 from routing import SOURCES, UPSTREAM, compile_profile
+from clients import client_profile
 
 
 def fetch_all():
@@ -41,6 +42,9 @@ def update(root, source_directory=None, publish=True):
     texts = ({n: (source_directory / (n + '.list')).read_text(encoding='utf-8') for n in SOURCES}
              if source_directory else fetch_all())
     config, lists, stats = compile_profile(base, reference, texts, settings['subscription_url'])
+    # Reject a generation if either client export cannot be rendered safely.
+    for client in ['mihomo', 'shadowrocket']:
+        client_profile(config, client)
     body = yaml.safe_dump(config, allow_unicode=True, sort_keys=False)
     digest = hashlib.sha256((body + json.dumps(lists, sort_keys=True)).encode()).hexdigest()
     generations = root / 'routing-generations'

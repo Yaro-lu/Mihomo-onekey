@@ -138,6 +138,15 @@ class StackTests(unittest.TestCase):
         self.assertEqual(stats['replaced_static_china_ip_rules'], 6130)
         self.assertEqual(a['proxies'], profile['proxies'])
         self.assertTrue(all(p['interval'] == 21600 for p in a['rule-providers'].values()))
+        self.assertIn('RULE-SET,meta-cncidr,DIRECT,no-resolve', a['rules'])
+        self.assertIn('DOMAIN-SUFFIX,bilibili.com,DIRECT', a['rules'])
+        self.assertNotIn('DOMAIN-SUFFIX,bilibili.com,节点', a['rules'])
+        profile['x-routing-update-proxy'] = '节点'
+        via_proxy, _, _ = compile_profile(profile, reference, sources, 'https://example.com/sub', minima)
+        self.assertTrue(all(p['proxy'] == '节点' for p in via_proxy['rule-providers'].values()))
+        profile['x-routing-update-proxy'] = 'missing-group'
+        with self.assertRaises(ValueError):
+            compile_profile(profile, reference, sources, 'https://example.com/sub', minima)
 
     def test_relay_provision_is_idempotent(self):
         api, settings = FakeAPI(), self.relay_settings()

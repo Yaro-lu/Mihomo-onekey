@@ -5,6 +5,7 @@ import ipaddress
 import json
 import re
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from clients import POLICY_EXCEPTIONS, dns_policy
 
 INTERVAL = 21600
 SOURCES = {
@@ -69,7 +70,7 @@ def reference_with_marker(reference, node):
                           f'RULE-SET,meta-ai-global,{node}',
                           'RULE-SET,meta-cn,DIRECT',
                           f'RULE-SET,meta-telegramcidr,{node},no-resolve',
-                          'RULE-SET,meta-cncidr,DIRECT'])
+                          'RULE-SET,meta-cncidr,DIRECT,no-resolve'])
             i = j
             continue
         parts = [s.strip() for s in reference[i].split(',')]
@@ -168,7 +169,7 @@ def compile_profile(base, reference, source_texts, subscription_url, minima=None
     # On subsequent runs the generated reference rules must not become control rules.
     original_control = base.get('x-routing-original-control', control)
     rules, dedup = deduplicate_rules(original_control
-        + ['RULE-SET,meta-private,DIRECT'] + ref_rules
+        + ['RULE-SET,meta-private,DIRECT'] + POLICY_EXCEPTIONS + ref_rules
         + [f'RULE-SET,meta-proxy,{node}'])
     rules.append(f'MATCH,{node}')
     parsed = {}
@@ -208,18 +209,16 @@ def compile_profile(base, reference, source_texts, subscription_url, minima=None
     config['mode'] = 'rule'
     config['x-routing-original-control'] = original_control
     config['rules'] = rules
+    update_proxy = config.get('x-routing-update-proxy', 'DIRECT')
+    choices = {'DIRECT'} | {g['name'] for g in config.get('proxy-groups', [])} | {p['name'] for p in config.get('proxies', [])}
+    if update_proxy not in choices:
+        raise ValueError('Unknown rule download proxy')
     config['rule-providers'] = {
         name: {'type': 'http', 'behavior': behavior, 'format': 'text',
                'path': f'./ruleset/sg-{name}.list', 'interval': INTERVAL,
-               'proxy': 'DIRECT', 'url': provider_url(subscription_url, name)}
+               'proxy': update_proxy, 'url': provider_url(subscription_url, name)}
         for name, (_, behavior, _) in SOURCES.items()}
-    dns = config.setdefault('dns', {})
-    domestic = dns.get('direct-nameserver', ['https://dns.alidns.com/dns-query',
-                                             'https://doh.pub/dns-query'])
-    remote = dns.get('nameserver', [f'https://1.1.1.1/dns-query#{node}'])
-    policy = dns.setdefault('nameserver-policy', {})
-    policy.update({'rule-set:meta-cn': domestic, 'rule-set:meta-ai-cn': domestic,
-                   'rule-set:meta-ai-global': remote, 'rule-set:meta-proxy': remote})
+    config['dns'] = dns_policy(node)
     assert config['proxies'] == base['proxies']
     assert config['proxy-groups'] == base['proxy-groups']
     return config, prepared, {'reference_rules': len(reference),

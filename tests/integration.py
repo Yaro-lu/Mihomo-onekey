@@ -14,11 +14,13 @@ import time
 import urllib.parse
 import urllib.request
 import yaml
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from deploy import STATE, install, run
 from relay import build
+from stack import render
 
 
 class Echo(http.server.BaseHTTPRequestHandler):
@@ -80,7 +82,14 @@ class UDPRelay:
 def main():
     settings = {'ipv4': '127.0.0.1', 'ipv6': None, 'ssh_port': 22,
                 'acme_email': 'test@example.com', 'reality_server_name': 'www.cloudflare.com'}
-    installed = install(settings, test=True)
+    def local_reality_target(*args, **kwargs):
+        rendered = render(*args, **kwargs)
+        rendered['xray']['inbounds'][0]['streamSettings']['realitySettings']['target'] = '127.0.0.1:8443'
+        return rendered
+    # Exercise REALITY against the container's real TLS server; an unrelated
+    # public site's reachability must not decide a loopback transport test.
+    with patch('deploy.render', local_reality_target):
+        installed = install(settings, test=True)
     assert installed['ok']
     secret_hash = hashlib.sha256((STATE / 'secrets.json').read_bytes()).hexdigest()
     assert install(settings, test=True)['already_installed']
@@ -93,6 +102,17 @@ def main():
     with opener.open(subscription_url, timeout=10) as response:
         assert response.headers.get('profile-update-interval') == '6'
         assert yaml.safe_load(response.read())['rule-providers'] == profile['rule-providers']
+    # One URL must deliver a complete, self-contained profile to both apps.
+    for ua, expected in [('FlClash/0.9', 'mihomo'), ('Shadowrocket/2.2', 'shadowrocket')]:
+        req = urllib.request.Request(subscription_url, headers={'User-Agent': ua})
+        with opener.open(req, timeout=10) as response:
+            assert response.headers['X-WAP-Client'] == expected
+            exported = yaml.safe_load(response.read())
+        assert exported['dns']['enable'] and exported['rules'][-1] == 'MATCH,节点'
+        assert 'tun' not in exported
+        for provider in exported['rule-providers'].values():
+            with opener.open(provider['url'], timeout=10) as response:
+                assert response.read()
     echo = http.server.ThreadingHTTPServer(('127.0.0.1', 18090), Echo)
     threading.Thread(target=echo.serve_forever, daemon=True).start()
     tcp = socketserver.ThreadingTCPServer(('127.0.0.1', 14443), TCPRelay)
