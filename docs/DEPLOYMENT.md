@@ -22,7 +22,7 @@ bash scripts/bootstrap_fresh_vps.sh
 ```
 
 ### 3. 在 3x-ui 中创建账号与入站（或从既有备份还原）
-通过 SSH 隧道登录面板，配置 VLESS Reality (TCP 443) 与 Hysteria2 (UDP 8443) 入站，或按 `docs/BACKUP_AND_RESTORE.md` 从已有节点迁移配置。
+通过 SSH 隧道登录面板，配置 VLESS Reality (TCP 443) 与 Hysteria2 (UDP 8443) 入站；若配合共享端口 TCP+UDP 转发，还需配置指向 `UDP 443` 的 Hysteria2 后端入站（详见 [docs/RELAY_AND_MULTINODE.md](RELAY_AND_MULTINODE.md)），或按 [docs/BACKUP_AND_RESTORE.md](BACKUP_AND_RESTORE.md) 从已有节点迁移配置。
 
 ### 4. 执行声明式基线与安全收口
 ```bash

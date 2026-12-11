@@ -1,0 +1,19 @@
+[Unit]
+Description=Realm L4 transparent TCP/UDP relay
+After=network-online.target vpn-firewall.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/realm -c /etc/realm/config.toml
+Restart=on-failure
+RestartSec=3s
+LimitNOFILE=524288
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadOnlyPaths=/etc/realm
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

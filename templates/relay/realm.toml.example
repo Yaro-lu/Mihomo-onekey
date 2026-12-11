@@ -1,0 +1,25 @@
+# Example L4 transparent relay config for `realm` (deploy on relay VPS -> landing VPS).
+# Replace 203.0.113.10 with your real landing VPS IPv4 in your local/server /etc/realm/config.toml.
+# Zero TLS/protocol decryption happens on the relay; certificates and keys stay on the landing VPS only.
+
+[log]
+level = "warn"
+output = "stdout"
+
+[network]
+no_tcp = false
+use_udp = true
+zero_copy = true
+fast_open = false
+tcp_timeout = 5
+udp_timeout = 60
+
+# Endpoint 1: VLESS Reality (TCP) -> Landing VPS TCP 443
+[[endpoints]]
+listen = "0.0.0.0:14430"
+remote = "203.0.113.10:443"
+
+# Endpoint 2: Hysteria2 (UDP) -> Landing VPS UDP 8443
+[[endpoints]]
+listen = "0.0.0.0:18443"
+remote = "203.0.113.10:8443"
