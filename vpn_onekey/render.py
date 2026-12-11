@@ -313,9 +313,9 @@ def build_mihomo_config(inventory: dict[str, Any], base_yaml: str) -> str:
                 "    include-all: true",
                 f'    filter: "{flt}"',
                 "    url: https://1.1.1.1/cdn-cgi/trace",
-                "    interval: 120",
+                "    interval: 60",
                 "    timeout: 4000",
-                "    lazy: true",
+                "    lazy: false",
                 "    max-failed-times: 1",
                 '    expected-status: "200-399"',
             ]
