@@ -1,0 +1,12 @@
+[Unit]
+Description=Enable FQ on detected default egress interface
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vpn-egress-fq
+RemainAfterExit=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+[sshd]
+enabled = true
+backend = systemd
+journalmatch = _SYSTEMD_UNIT=ssh.service
+port = 22
+maxretry = 3
+findtime = 1h
+bantime = 24h
+ignoreip = 127.0.0.1/8 ::1
+banaction = nftables-multiport[blocktype="ct state new drop"]

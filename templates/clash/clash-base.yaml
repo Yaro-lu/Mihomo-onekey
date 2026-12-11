@@ -1,0 +1,47 @@
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: warning
+ipv6: true
+unified-delay: true
+
+dns:
+  enable: true
+  ipv6: true
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "+.lan"
+    - "+.local"
+    - "+.ts.net"
+    - "+.tailscale.com"
+    - "time.windows.com"
+  default-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
+  proxy-server-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
+  direct-nameserver:
+    - https://223.5.5.5/dns-query
+    - https://1.12.12.12/dns-query
+  direct-nameserver-follow-policy: true
+  nameserver:
+    - https://1.1.1.1/dns-query#节点
+    - https://8.8.8.8/dns-query#节点
+  nameserver-policy:
+    "+.lan": system
+    "+.local": system
+    "+.ts.net": system
+    "+.tailscale.com":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
+    "+.cn":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
+    "geosite:private":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query
+    "geosite:cn":
+      - https://223.5.5.5/dns-query
+      - https://1.12.12.12/dns-query

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+BACKUP_DIR="/var/backups/x-ui"
+RETENTION_COUNT=7
+mkdir -p "$BACKUP_DIR"
+
+TS=$(date -u +%Y%m%dT%H%M%SZ)
+WORK=$(mktemp -d "${BACKUP_DIR}/.stage.XXXXXX")
+trap 'rm -rf "$WORK"' EXIT
+
+if [ -f /etc/x-ui/x-ui.db ]; then
+    python3 - "$WORK/x-ui.db" << "PY"
+import sqlite3, sys
+dst_path = sys.argv[1]
+src = sqlite3.connect("file:/etc/x-ui/x-ui.db?mode=ro", uri=True, timeout=30)
+dst = sqlite3.connect(dst_path)
+with dst:
+    src.backup(dst)
+src.close()
+res = dst.execute("PRAGMA integrity_check").fetchone()
+dst.close()
+if not res or res[0] != "ok":
+    raise SystemExit(f"SQLite integrity_check failed: {res}")
+PY
+fi
+
+mkdir -p "$WORK/sys"
+for p in /etc/nftables-vpn.conf /etc/sysctl.d /etc/systemd/journald.conf.d /etc/fail2ban/jail.d \
+         /usr/local/sbin/vpn-firewall /usr/local/sbin/vpn-egress-fq /usr/local/sbin/vpn-backup \
+         /etc/systemd/system/vpn-firewall.service /etc/systemd/system/vpn-egress-fq.service \
+         /etc/systemd/system/vpn-backup.service /etc/systemd/system/vpn-backup.timer \
+         /etc/ssl/3xui; do
+    [ -e "$p" ] && cp -a "$p" "$WORK/sys/"
+done
+
+OUT="${BACKUP_DIR}/vpn-backup-${TS}.tar.gz"
+tar -czf "$OUT" -C "$WORK" .
+chmod 600 "$OUT"
+sha256sum "$OUT" > "${OUT}.sha256"
+chmod 600 "${OUT}.sha256"
+
+mapfile -t OLD_FILES < <(ls -1t "${BACKUP_DIR}"/vpn-backup-*.tar.gz 2>/dev/null | tail -n +$((RETENTION_COUNT + 1)))
+for f in "${OLD_FILES[@]}"; do
+    rm -f "$f" "${f}.sha256"
+done
+echo "Backup OK: $OUT"

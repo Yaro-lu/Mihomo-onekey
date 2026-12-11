@@ -1,0 +1,48 @@
+{
+  "subscription_name": "Personal-MultiNode",
+  "direct_extra_ips": [
+    "198.51.100.20/32"
+  ],
+  "nodes": [
+    {
+      "name": "SG1",
+      "ipv4": "203.0.113.10",
+      "ipv6": "2001:db8:51:1::232",
+      "domain": "sg1.example.com",
+      "ipv6_domain": "v6.sg1.example.com",
+      "vless": {
+        "enabled": true,
+        "port": 443,
+        "uuid": "REPLACE_WITH_UUID_AT_RUNTIME",
+        "public_key": "REPLACE_WITH_REALITY_PUBLIC_KEY",
+        "short_id": "REPLACE_WITH_SHORT_ID",
+        "servername": "www.cloudflare.com",
+        "fingerprint": "chrome",
+        "flow": "xtls-rprx-vision",
+        "support_x25519mlkem768": true
+      },
+      "hysteria2": {
+        "enabled": true,
+        "port": 8443,
+        "password": "REPLACE_WITH_HY2_AUTH",
+        "sni": "sg1.example.com"
+      },
+      "relays": [
+        {
+          "group_prefix": "10X",
+          "label": "HOME",
+          "address": "198.51.100.20",
+          "vless_port": 13518,
+          "hy2_port": 18404
+        },
+        {
+          "group_prefix": "10X",
+          "label": "CMCC",
+          "address": "198.51.100.20",
+          "vless_port": 10387,
+          "hy2_port": 10387
+        }
+      ]
+    }
+  ]
+}

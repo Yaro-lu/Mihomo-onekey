@@ -1,7 +1,0 @@
-{
-  "ipv4": "203.0.113.10",
-  "ipv6": null,
-  "ssh_port": 22,
-  "acme_email": "you@example.com",
-  "reality_server_name": "www.cloudflare.com"
-}

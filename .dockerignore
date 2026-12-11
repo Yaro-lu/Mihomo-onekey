@@ -1,6 +1,0 @@
-.git
-.cache
-.venv
-out
-private
-**/__pycache__

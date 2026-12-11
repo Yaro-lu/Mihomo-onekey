@@ -1,0 +1,7 @@
+[Unit]
+Description=Consistent SQLite WAL and VPN config backup
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/vpn-backup

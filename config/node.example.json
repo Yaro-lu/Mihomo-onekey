@@ -1,0 +1,100 @@
+{
+  "node_name": "sg-node-1",
+  "ssh": {
+    "host": "203.0.113.10",
+    "port": 22,
+    "user": "root",
+    "identity_file": ""
+  },
+  "network": {
+    "ipv4": "203.0.113.10",
+    "ipv6": "2001:db8:51:1::232",
+    "domain": "node.example.com",
+    "ipv6_domain": "v6.node.example.com"
+  },
+  "acme": {
+    "provider": "dns_cf",
+    "email": "admin@example.com",
+    "cert_dir": "/etc/ssl/3xui",
+    "keylength": "ec-384"
+  },
+  "panel": {
+    "web_listen": "127.0.0.1",
+    "web_port": 49258,
+    "sub_port": 49925,
+    "sub_rate_limit_enable": true,
+    "sub_rate_limit": 60,
+    "disable_install_api_token": true
+  },
+  "protocols": {
+    "vless_reality": {
+      "enabled": true,
+      "port": 443,
+      "target": "www.cloudflare.com:443",
+      "server_names": [
+        "www.cloudflare.com"
+      ],
+      "fingerprint": "chrome",
+      "flow": "xtls-rprx-vision",
+      "support_x25519mlkem768": true
+    },
+    "hysteria2": {
+      "enabled": true,
+      "port": 8443,
+      "udp_idle_timeout": 60,
+      "quic_params": {
+        "congestion": "bbr",
+        "bbrProfile": "standard",
+        "initStreamReceiveWindow": 8388608,
+        "maxStreamReceiveWindow": 16777216,
+        "initConnectionReceiveWindow": 20971520,
+        "maxConnectionReceiveWindow": 33554432,
+        "disablePathMTUDiscovery": true,
+        "maxIdleTimeout": 30,
+        "keepAlivePeriod": 10,
+        "disableGSO": true
+      }
+    }
+  },
+  "egress": {
+    "block_private": true,
+    "block_bittorrent": true,
+    "ipv4_pinned_domains": [
+      "domain:google.com",
+      "domain:googleapis.com",
+      "domain:gstatic.com",
+      "domain:googleusercontent.com",
+      "domain:ai.google.dev",
+      "domain:deepmind.google",
+      "domain:g.co"
+    ]
+  },
+  "os_baseline": {
+    "nf_conntrack_max": 65536,
+    "journald_max_use": "80M",
+    "journald_keep_free": "500M",
+    "journald_max_retention": "14day",
+    "fail2ban_maxretry": 3,
+    "fail2ban_findtime": "1h",
+    "fail2ban_bantime": "24h",
+    "fail2ban_ignoreip": [
+      "127.0.0.1/8",
+      "::1"
+    ],
+    "enable_unattended_upgrades": true
+  },
+  "relays": [
+    {
+      "name": "RELAY-HOME",
+      "address": "198.51.100.20",
+      "vless_port": 13518,
+      "hy2_port": 18404
+    },
+    {
+      "name": "RELAY-ISP1",
+      "address": "198.51.100.20",
+      "vless_port": 10387,
+      "hy2_port": 10387
+    }
+  ]
+}
