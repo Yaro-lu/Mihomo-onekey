@@ -41,6 +41,8 @@ def render_nftables(cfg: dict[str, Any]) -> str:
     udp_ports: list[int] = []
     if protocols.get("hysteria2", {}).get("enabled", True):
         udp_ports.append(int(protocols["hysteria2"].get("port", 8443)))
+        for extra_p in protocols["hysteria2"].get("extra_udp_ports", []):
+            udp_ports.append(int(extra_p))
 
     tcp_list = ", ".join(str(p) for p in sorted(set(tcp_ports)))
     lines = [

@@ -36,7 +36,7 @@ class TestOnekey(unittest.TestCase):
         self.assertIn("policy drop;", nft)
         self.assertIn("22, 443, 49925", nft)
         self.assertNotIn("49258", nft)
-        self.assertIn("udp dport { 8443 } accept", nft)
+        self.assertIn("udp dport { 443, 8443 } accept", nft)
 
     def test_nftables_includes_panel_only_when_public(self) -> None:
         cfg = json.loads(json.dumps(self.node_cfg))
