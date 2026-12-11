@@ -221,13 +221,22 @@ def verify_xray_parsed_config() -> None:
     xray_cfg = "/usr/local/x-ui/bin/config.json"
     if not (os.path.exists(xray_bin) and os.path.exists(xray_cfg)):
         return
+    raw_cfg = Path(xray_cfg).read_text(encoding="utf-8")
+    if "initConnReceiveWindow" in raw_cfg or "maxConnReceiveWindow" in raw_cfg:
+        raise RuntimeError(
+            "config.json still contains deprecated shortened QUIC keys (initConnReceiveWindow/maxConnReceiveWindow)!"
+        )
     run([xray_bin, "run", "-test", "-c", xray_cfg], check=True)
     dump = run([xray_bin, "run", "-dump", "-c", xray_cfg], check=True).stdout
-    if '"hysteria"' in dump:
-        if '"initConnectionReceiveWindow": 0' in dump or '"maxConnectionReceiveWindow": 0' in dump:
-            raise RuntimeError(
-                "Xray run -dump reported 0 for initConnectionReceiveWindow/maxConnectionReceiveWindow!"
-            )
+    parsed_cfg = json.loads(raw_cfg)
+    for ib in parsed_cfg.get("inbounds", []):
+        if ib.get("protocol") != "hysteria":
+            continue
+        qp = ib.get("streamSettings", {}).get("finalmask", {}).get("quicParams", {})
+        for field in ("initConnectionReceiveWindow", "maxConnectionReceiveWindow"):
+            wanted = int(qp.get(field, 0) or 0)
+            if wanted > 0 and f'"{field}": {wanted}' not in dump:
+                raise RuntimeError(f"Xray run -dump did not reflect {field}={wanted}!")
 
 
 def main() -> None:

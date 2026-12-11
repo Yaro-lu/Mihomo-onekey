@@ -60,18 +60,34 @@ def check_all() -> dict[str, Any]:
     xray_bin = "/usr/local/x-ui/bin/xray-linux-amd64"
     xray_cfg = "/usr/local/x-ui/bin/config.json"
     if os.path.exists(xray_bin) and os.path.exists(xray_cfg):
+        raw_cfg = open(xray_cfg, encoding="utf-8").read()
+        has_legacy_quic = (
+            "initConnReceiveWindow" in raw_cfg
+            or "maxConnReceiveWindow" in raw_cfg
+        )
         rc_t, out_t = cmd_out([xray_bin, "run", "-test", "-c", xray_cfg])
         record("xray_config_test", rc_t == 0, "Configuration OK" if rc_t == 0 else out_t[-160:])
         rc_d, out_d = cmd_out([xray_bin, "run", "-dump", "-c", xray_cfg])
-        zero_win = (
-            '"initConnectionReceiveWindow": 0' in out_d
-            or '"maxConnectionReceiveWindow": 0' in out_d
+        mismatch = False
+        try:
+            parsed_cfg = json.loads(raw_cfg)
+            for ib in parsed_cfg.get("inbounds", []):
+                if ib.get("protocol") != "hysteria":
+                    continue
+                qp = ib.get("streamSettings", {}).get("finalmask", {}).get("quicParams", {})
+                for field in ("initConnectionReceiveWindow", "maxConnectionReceiveWindow"):
+                    wanted = int(qp.get(field, 0) or 0)
+                    if wanted > 0 and f'"{field}": {wanted}' not in out_d:
+                        mismatch = True
+        except Exception:
+            mismatch = True
+        ok_quic = rc_d == 0 and not has_legacy_quic and not mismatch
+        detail_quic = (
+            "No legacy QUIC keys; parsed windows match config (0=adaptive)"
+            if ok_quic
+            else f"legacy_keys={has_legacy_quic} dump_mismatch={mismatch}"
         )
-        record(
-            "xray_hy2_quic_windows_parsed",
-            rc_d == 0 and not zero_win,
-            "Parsed non-zero connection windows" if (rc_d == 0 and not zero_win) else "Connection window parsed as 0!",
-        )
+        record("xray_hy2_quic_windows_parsed", ok_quic, detail_quic)
 
     # 6. SQLite DB integrity, token hygiene, rate limit
     db_path = "/etc/x-ui/x-ui.db"
