@@ -159,6 +159,7 @@ def build_deploy_bundle(cfg: dict[str, Any]) -> dict[str, Any]:
     tpl_os = REPO_ROOT / "templates" / "os"
     files = {
         "/etc/nftables-vpn.conf": {"content": render_nftables(cfg_copy), "mode": "0600"},
+        "/etc/modules-load.d/nf_conntrack.conf": {"content": (tpl_os / "nf_conntrack.conf").read_text(encoding="utf-8"), "mode": "0644"},
         "/etc/sysctl.d/99-vpn.conf": {"content": render_sysctl(cfg_copy), "mode": "0644"},
         "/etc/systemd/journald.conf.d/99-size-limit.conf": {"content": render_journald(cfg_copy), "mode": "0644"},
         "/etc/fail2ban/jail.d/99-vpn-sshd.local": {"content": render_fail2ban_sshd(cfg_copy), "mode": "0644"},

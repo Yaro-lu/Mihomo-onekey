@@ -8,3 +8,6 @@ fi
 cat /etc/nftables-vpn.conf >> "$rules"
 /usr/sbin/nft -c -f "$rules"
 /usr/sbin/nft -f "$rules"
+if [ -f /etc/sysctl.d/99-vpn.conf ]; then
+    /usr/sbin/sysctl -q -p /etc/sysctl.d/99-vpn.conf || true
+fi

@@ -78,6 +78,7 @@ class TestOnekey(unittest.TestCase):
         }
         bundle = build_deploy_bundle(cfg)
         self.assertEqual(bundle["files"]["/etc/systemd/system/vpn-firewall.service"]["mode"], "0644")
+        self.assertEqual(bundle["files"]["/etc/modules-load.d/nf_conntrack.conf"]["mode"], "0644")
         self.assertEqual(bundle["files"]["/etc/nftables-vpn.conf"]["mode"], "0600")
         qp = bundle["config"]["protocols"]["hysteria2"]["quic_params"]
         self.assertEqual(qp["initConnectionReceiveWindow"], 20971520)
